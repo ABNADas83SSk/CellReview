@@ -15,8 +15,14 @@ dialog{border:none;border-radius:16px;max-width:min(600px,90vw);padding:26px;lin
 <div class="flex"><button class="main" id="openData">解析データを開く</button><button id="demo">合成デモを試す</button></div>
 <input id="dataset" hidden type="file" accept=".json,.html">
 <p id="error" style="color:#b13927"></p>
-<small>旧版の画像内蔵HTML、または .cell.json に対応。画像と判定はブラウザ内で処理します。</small>
-<p>新しい画像は <a target="_blank" rel="noopener" href="https://github.com/ABNADas83SSk/CellReview#preparing-a-new-dataset">前処理の手順</a> に沿って2枚のTIFFから変換してください。</p>
+<section style="background:#eff7f5;border:0;border-radius:10px;padding:12px 16px;margin:12px 0">
+<strong>対応拡張子</strong>
+<div><b style="font-size:15px;color:#006e66">.cell.json</b>　前処理済みの解析データ</div>
+<div><b style="font-size:15px;color:#006e66">.html</b>　画像を内蔵した旧版のCellReview</div>
+<div><b style="font-size:15px;color:#006e66">.json</b>　保存した判定と測定線（画像を開いた後に「再開」で読み込み）</div>
+</section>
+<p><strong>変換が必要な形式</strong>　.tif / .tiff / .czi<br>膜マーカーと測定チャンネルを各1枚のTIFFに書き出し、<a target="_blank" rel="noopener" href="https://github.com/ABNADas83SSk/CellReview#preparing-a-new-dataset">前処理の手順</a>で .cell.json に変換してください。</p>
+<small>画像と判定はブラウザ内で処理します。</small>
 <p>「自動 PI」→「自動作成」で測定線を生成。Shift＋クリックでカートに追加し、選んだ線のPIと輝度プロファイルをCSVで保存できます。</p>
 <hr><div id="refs"><strong>引用 / Please cite</strong>
 <p>PI計算の参照実装　totti0223 (Yosuke Toda) · <a target="_blank" rel="noopener" href="https://github.com/totti0223/polarity_index_calculator">Polarity_Index_Calculator</a> (Fiji / Jython)</p>
@@ -24,7 +30,7 @@ dialog{border:none;border-radius:16px;max-width:min(600px,90vw);padding:26px;lin
 <p>Yoshinari A, Takano J (2020). Analysis of Endocytosis and Intracellular Trafficking of Boric Acid/Borate Transport Proteins in Arabidopsis. <i>Methods in Molecular Biology</i> 2177, 1–13. <a href="https://doi.org/10.1007/978-1-0716-0767-1_1" target="_blank" rel="noopener">10.1007/978-1-0716-0767-1_1</a></p>
 <small>PIの比をJavaScriptで独自に実装しました。自動検出とカートはCellReviewの機能です。</small></div></div>
 <dialog id="cite"><form method="dialog"><button>閉じる</button></form></dialog>
-<header hidden><strong>Cell Review</strong><button id="mode">自動 PI →</button><button onclick="document.getElementById('cite').showModal()">引用</button><button onclick="location.reload()">開く</button><small id="source" style="color:white"></small><span id="status"></span><button id="load">再開</button><input type=file hidden id="file" accept=".json"><button id="save">判定を保存</button><button id="allcsv">全件 CSV</button><button class="main" id="csv">採用 CSV</button></header>
+<header hidden><strong>Cell Review</strong><button id="mode">自動 PI →</button><button onclick="document.getElementById('cite').showModal()">引用</button><button onclick="location.reload()">開く</button><small id="source" style="color:white"></small><span id="status"></span><button id="load">再開 (.json)</button><input type=file hidden id="file" accept=".json"><button id="save">判定を保存</button><button id="allcsv">全件 CSV</button><button class="main" id="csv">採用 CSV</button></header>
 <main hidden><article><nav><select id="ch"><option>FM</option><option>Ch1</option><option>Merge</option></select><label><input type=checkbox checked id="line">輪郭</label><label><input type=checkbox id="ids">ID</label><label><input type=checkbox id="points">点数</label><button id="minus">−</button><button id="plus">＋</button><button id="fit">全体</button><button id="focusCell">選択を拡大</button></nav>
 <div id="frame"><canvas id="c"></canvas></div><footer><span style="color:#64d3ff">● 未判定</span>　<span style="color:#49f4ab">● 採用</span>　<span style="color:#ff757a">● 除外</span>　<span style="color:#ffbd41">● 保留</span>　白枠 選択中<br>クリックで選択 · ドラッグで移動 · ホイールで拡大縮小 · スペース長押しで原画</footer></article>
 <aside id="review"><section><div class="flex">ID <input type=number id="sid" min=1 max=999> <b id="score"></b> / 100 <button style="margin-left:auto" id="undo">元に戻す</button></div>
