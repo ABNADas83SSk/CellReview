@@ -2,7 +2,7 @@
 
 [Open LPIC](https://abnadas83ssk.github.io/CellReview/) · [Local preprocessing script](prepare.py)
 
-Review individual root cells and quantify inner/outer polarity on shared transverse walls. The interactive application runs locally in a browser. No experimental image is distributed with the application.
+Review individual root cells and quantify inner/outer polarity on shared transverse walls. The interactive application runs locally in a browser. The included demo uses an anonymized Arabidopsis root confocal image, rotated 90° counterclockwise with no interpolation. It contains lossless image planes, spatial calibration and derived measurements. The original file and identifying metadata are omitted.
 
 ## 引用 / Please cite
 
@@ -14,7 +14,7 @@ LPIC independently implements the line-profile ratio in JavaScript. Automatic wa
 
 ## 使い方
 
-1. CZIを直接選択して膜マーカー、測定チャンネル、画素サイズを確認します。合成デモ、画像を内蔵した旧版のCell Review HTML、または下記の解析データを開きます。画像や測定値はサーバーに送信されません。
+1. CZIを直接選択して膜マーカー、測定チャンネル、画素サイズを確認します。実画像デモ、画像を内蔵した旧版のCell Review HTML、または下記の解析データを開きます。画像や測定値はサーバーに送信されません。
 2. 細胞の採否を確認します。点数は輪郭の再現性、連続性、コントラストに基づく目安です。正解確率ではありません。
 3. 「自動 PI」から「自動作成」を選びます。In は根軸側、Out は外側です。向きと両端の交点を目視確認し、必要に応じて反転またはドラッグで修正します。
 4. Shift＋クリックでカートに追加・解除します。カート CSV には選択した線の値と生プロファイルが入ります。判定保存の JSON は対応する画像データを開いてから「再開」で読み込みます。
