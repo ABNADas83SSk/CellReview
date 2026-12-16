@@ -14,10 +14,24 @@ LPIC independently implements the line-profile ratio in JavaScript. Automatic wa
 
 ## 使い方
 
-1. CZIを直接選択して膜マーカー、測定チャンネル、画素サイズを確認します。実画像デモ、画像を内蔵した旧版のCell Review HTML、または下記の解析データを開きます。画像や測定値はサーバーに送信されません。
+1. 一覧から画像を選び、膜マーカー、測定チャンネル、画素サイズを確認します。実画像デモ、画像を内蔵した旧版のCell Review HTML、または下記の解析データを開きます。画像や測定値はサーバーに送信されません。
 2. 細胞の採否を確認します。点数は輪郭の再現性、連続性、コントラストに基づく目安です。正解確率ではありません。
 3. 「自動 PI」から「自動作成」を選びます。In は根軸側、Out は外側です。向きと両端の交点を目視確認し、必要に応じて反転またはドラッグで修正します。
 4. Shift＋クリックでカートに追加・解除します。カート CSV には選択した線の値と生プロファイルが入ります。判定保存の JSON は対応する画像データを開いてから「再開」で読み込みます。
+
+## 画像ライブラリー / Image library
+
+「LIF・CZI・解析データを開く」から複数のファイルを選びます。LIFはシリーズごと、CZIはシーンごとに、サムネイル・画像サイズ・チャンネル数・Z面数・時点数を表示します。ファイル名やシリーズ名で検索できます。
+
+1. サムネイルまたは「解析 →」をクリックします。
+2. 膜マーカー、測定対象、Z面、時点、画素サイズを確認して「解析開始」を選びます。
+3. 「← 画像一覧」で次の画像に切り替えます。カート・判定は画像と解析条件ごとに区別されます。別のブラウザに移す場合は「判定を保存」でJSONを書き出してください。
+
+The library holds local file references until the tab is closed or reloaded. Reopen the same files and select the same plane and channels to resume browser-local review data, subject to browser storage limits. Preview brightness is adjusted independently of measurements. Previews combine up to three channels at the first time point and middle Z plane.
+
+## Leica LIF
+
+LPIC reads standard uncompressed Leica LIF versions 1 and 2 directly using the XML dimension and channel strides. XY images may contain Z and T axes. The reader loads selected planes from local file slices. For analysis, use at least two independent integer grayscale channels (8-bit or 9–16-bit stored in 16 bits), square pixels and a vertically oriented root. Each plane must be 32–8192 pixels per side and at most 4,194,304 pixels. RGB, tiled mosaics, unsupported dimensions, bit-packed data, compressed data and separate LOF / XLEF files are outside this reader's scope.
 
 ## Direct CZI import
 
