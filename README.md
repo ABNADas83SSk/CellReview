@@ -19,6 +19,13 @@ LPIC independently implements the line-profile ratio in JavaScript. Automatic wa
 3. 「自動 PI」から「自動作成」を選びます。In は根軸側、Out は外側です。向きと両端の交点を目視確認し、必要に応じて反転またはドラッグで修正します。
 4. Shift＋クリックでカートに追加・解除します。カート CSV には選択した線の値と生プロファイルが入ります。判定保存の JSON は対応する画像データを開いてから「再開」で読み込みます。
 
+## 細胞膜リファレンス / PM reference
+
+- あり　膜マーカーを輪郭検出に使い、別チャンネルでPIを測定します。
+- なし　1チャンネルのCZIやLIF、または複数チャンネルから選択した測定信号だけで輪郭と交点を推定します。単一チャンネルの場合は自動で「なし」になります。輪郭や根軸を推定できない場合には手動で測定線を引けます。デモと旧版データも「なし」では測定信号から再解析します。
+
+Using one channel for both segmentation and measurement can preferentially select bright membranes. Verify the detected boundaries, missing walls and line direction. PI uses the original pixel values. Review data are independent for the two modes. The PM_reference column identifies the mode in CSV files.
+
 ## 画像ライブラリー / Image library
 
 「LIF・CZI・解析データを開く」から複数のファイルを選びます。LIFはシリーズごと、CZIはシーンごとに、サムネイル・画像サイズ・チャンネル数・Z面数・時点数を表示します。ファイル名やシリーズ名で検索できます。
@@ -31,13 +38,13 @@ The library holds local file references until the tab is closed or reloaded. Reo
 
 ## Leica LIF
 
-LPIC reads standard uncompressed Leica LIF versions 1 and 2 directly using the XML dimension and channel strides. XY images may contain Z and T axes. The reader loads selected planes from local file slices. For analysis, use at least two independent integer grayscale channels (8-bit or 9–16-bit stored in 16 bits), square pixels and a vertically oriented root. Each plane must be 32–8192 pixels per side and at most 4,194,304 pixels. RGB, tiled mosaics, unsupported dimensions, bit-packed data, compressed data and separate LOF / XLEF files are outside this reader's scope.
+LPIC reads standard uncompressed Leica LIF versions 1 and 2 directly using the XML dimension and channel strides. XY images may contain Z and T axes. The reader loads selected planes from local file slices. For analysis, use one or more integer grayscale channels (8-bit or 9–16-bit stored in 16 bits), square pixels and a vertically oriented root. Each plane must be 32–8192 pixels per side and at most 4,194,304 pixels. RGB, tiled mosaics, unsupported dimensions, bit-packed data, compressed data and separate LOF / XLEF files are outside this reader's scope.
 
 ## Direct CZI import
 
-Open a .czi file and select the membrane and signal channels. Confirm the pixel scale and select one scene, time point and Z plane when applicable. LPIC uses the original pixel values for measurements. The FM channel is used to estimate cell outlines, the root axis and transverse walls. Files stay on your computer.
+Open a .czi file and select the membrane and signal channels. Confirm the pixel scale and select one scene, time point and Z plane when applicable. LPIC uses the original pixel values for measurements. The membrane reference, or the measurement channel when no reference is available, is used to estimate cell outlines, the root axis and transverse walls. Files stay on your computer.
 
-Supported input is uncompressed Gray8 or Gray16, at least two registered channels, one full-resolution tile per plane, square pixels, 32–8192 pixels per side, up to 4,194,304 pixels per plane and 1 GiB per file. Compressed and mosaic CZI files are unsupported. Use TIFF conversion below for unsupported layouts. The browser implementation of Gaussian filtering, minima detection and watershed can differ from the Python pipeline. Check the segmentation and ROI orientation before interpretation.
+Supported input is uncompressed Gray8 or Gray16, one or more registered channels, one full-resolution tile per plane, square pixels, 32–8192 pixels per side, up to 4,194,304 pixels per plane and 1 GiB per file. Compressed and mosaic CZI files are unsupported. Use TIFF conversion below for unsupported layouts. The browser implementation of Gaussian filtering, minima detection and watershed can differ from the Python pipeline. Check the segmentation and ROI orientation before interpretation.
 
 ## Preparing a new dataset
 
