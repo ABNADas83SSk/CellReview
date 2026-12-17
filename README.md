@@ -26,6 +26,12 @@ LPIC independently implements the line-profile ratio in JavaScript. Automatic wa
 
 Using one channel for both segmentation and measurement can preferentially select bright membranes. Verify the detected boundaries, missing walls and line direction. PI uses the original pixel values. Review data are independent for the two modes. The PM_reference column identifies the mode in CSV files.
 
+## 番号付きROI画像の保存
+
+「ROI画像を保存」で細胞IDまたはPI測定線を選び、全件または採用分（PIではカート）のみをPNGに保存します。画面の拡大位置に関係なく全視野が出力されます。黄色のラベルと画像下部の一覧が採用番号です。測定線の丸がIn、矢印がOutです。画像名は非表示にできます。
+
+「対応CSV」で同時点の表を保存できます。細胞はID、測定線はROI_Noで照合してください。測定線を削除すると後続番号が変わるため、編集後は画像とCSVの両方を保存し直してください。表示輝度を調整した記録用PNGです。定量には元画像を使用してください。
+
 ## 画像ライブラリー / Image library
 
 「LIF・CZI・解析データを開く」から複数のファイルを選びます。LIFはシリーズごと、CZIはシーンごとに、サムネイル・画像サイズ・チャンネル数・Z面数・時点数を表示します。ファイル名やシリーズ名で検索できます。
