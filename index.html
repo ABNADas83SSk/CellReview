@@ -23,10 +23,17 @@ dialog{border:none;border-radius:16px;max-width:min(600px,90vw);padding:26px;lin
 #source{max-width:245px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #library .opened{color:#08745a;font-weight:bold}#czName{max-height:90px;overflow:auto}#library footer{padding:0;color:#536c74}
 </style>
+<style>
+.dropTarget{display:block;border:1.5px dashed #599b93;color:#115e59;background:#edf9f6;font-weight:600;padding:13px 14px;line-height:1.6;border-radius:11px;text-align:center;cursor:pointer}
+.dropTarget:hover{background:#ddf5ef}
+#home .dropTarget{margin:14px 0}
+#dropHint{position:fixed;inset:14px;z-index:1000;pointer-events:none;display:grid;place-items:center;padding:22px;text-align:center;background:#103d42ed;color:#fff;border:3px dashed #6be3c6;border-radius:18px;font-size:clamp(17px,2vw,27px);font-weight:700}
+</style>
+<div id="dropHint" role="status" hidden></div>
 <div id="library" hidden>
 <div class="crumb"><button id="homeLink">LPIC ホーム</button> /　画像ライブラリー</div>
 <div class="bar"><h1>画像ライブラリー</h1><span id="howMany" style="margin-right:auto"></span><button id="append" class="main">＋ ファイルを追加</button></div>
-<div class="bar"><input id="query" type="search" placeholder="ファイル名・シリーズ名で検索"><select id="order"><option>追加順</option><option>名前順</option><option>未解析を先に</option></select></div>
+<label for="dataset" class="dropTarget">ここにファイルをドロップして追加（複数可）</label><div class="bar"><input id="query" type="search" placeholder="ファイル名・シリーズ名で検索"><select id="order"><option>追加順</option><option>名前順</option><option>未解析を先に</option></select></div>
 <div id="libMsg" role="status"></div>
 <div id="tablebox"><table><thead><tr><th>プレビュー</th><th>シリーズ / ファイル名</th><th>画像サイズ</th><th>Ch・Z・T</th><th>状態</th><th>操作</th></tr></thead><tbody id="items"></tbody></table></div>
 <footer>プレビューは最初の時点・中央のZ面。解析前にチャンネルと面を選択できます。ファイル一覧はこのタブを開いている間だけ保持されます。判定や測定線は「判定を保存」で書き出せます。</footer>
@@ -36,7 +43,7 @@ dialog{border:none;border-radius:16px;max-width:min(600px,90vw);padding:26px;lin
 <h1 style="font-size:clamp(24px,4vw,32px)">Lateral Polarity Index Calculator <span style="color:#007466">(LPIC)</span></h1>
 <p>根の細胞を選び、共有する細胞壁に沿って内側と外側の蛍光強度を比較します。</p>
 <div class="flex"><button class="main" id="openData">LIF・CZI・解析データを開く</button><button id="demo">実画像デモを開く</button><button id="existing" hidden>一覧に戻る</button></div>
-<input id="dataset" hidden type="file" multiple accept=".lif,.czi,.json,.html">
+<label class="dropTarget" for="dataset">ファイルをドラッグ＆ドロップ（複数可）<br><small>.lif　.czi　.cell.json　.html</small></label><input id="dataset" hidden type="file" multiple accept=".lif,.czi,.json,.html">
 <small>デモはシロイヌナズナ根の共焦点画像です。根端を上にして表示しています。</small><p id="error" style="color:#b13927"></p>
 <section style="background:#eff7f5;border:0;border-radius:10px;padding:12px 16px;margin:12px 0">
 <strong>対応拡張子</strong>
@@ -260,6 +267,40 @@ el('append').onclick=()=>el('dataset').click()
 el('query').oninput=el('order').onchange=renderList
 el('demo').onclick=()=>{el('query').value='';let r=catalog.find(x=>x.format==='DEMO');if(r){showLibrary();r.row.scrollIntoView({block:'center'})}else addFiles([null])}
 el('dataset').onchange=e=>addFiles([...e.target.files])
+const dropHint=el('dropHint')
+let dragDepth=0,hideHint
+function isUpload(e){return Array.from(e.dataTransfer?.types||[]).includes('Files')}
+function hideDrop(){dragDepth=0;dropHint.hidden=true;clearTimeout(hideHint)}
+function hint(message,delay){
+ clearTimeout(hideHint);dropHint.textContent=message;dropHint.hidden=false
+ if(delay)hideHint=setTimeout(hideDrop,delay)
+}
+function dragPreview(e){
+ if(!isUpload(e))return
+ e.preventDefault()
+ if(e.type==='dragenter')dragDepth++
+ e.dataTransfer.dropEffect=busy?'none':'copy'
+ if(dropHint.hidden||e.type==='dragenter')hint(busy?'読み込みが完了してから追加してください':catalog.length?'ドロップして画像一覧に追加':'ドロップして画像ライブラリーを開く')
+}
+window.addEventListener('dragenter',dragPreview)
+window.addEventListener('dragover',dragPreview)
+window.addEventListener('dragleave',e=>{if(dragDepth&&--dragDepth===0)hideDrop()})
+window.addEventListener('dragend',hideDrop)
+window.addEventListener('blur',hideDrop)
+window.addEventListener('drop',async e=>{
+ if(!isUpload(e)&&!e.dataTransfer?.files?.length)return
+ e.preventDefault();hideDrop()
+ if(busy){hint('読み込みが完了してから追加してください',2500);return}
+ const files=Array.from(e.dataTransfer.files),ok=files.filter(f=>/\.(lif|czi|html|json)$/i.test(f.name))
+ if(!ok.length){hint('LIF・CZI・解析用JSON・画像内蔵HTMLをドロップしてください',2700);return}
+ const before=catalog.length
+ try{
+  await addFiles(ok)
+  el('libMsg').textContent=(files.length>ok.length?(files.length-ok.length)+' 件の非対応ファイルをスキップしました。':'')
+  catalog[before]?.row.scrollIntoView({block:'nearest'})
+ }catch(err){setBusy(false);hint('読み込みエラー　'+err.message,3500)}
+})
+
 async function openLIF(r){
  const {W,H}=r
  el('czFormat').textContent='LPIC　/　Leica LIF'
